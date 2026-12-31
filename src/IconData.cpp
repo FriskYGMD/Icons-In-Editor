@@ -1,6 +1,7 @@
 #include "IconData.hpp"
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 
 using namespace geode::prelude;
 
