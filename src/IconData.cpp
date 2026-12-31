@@ -98,6 +98,37 @@ namespace icon_data {
         return fmt::format("{:02X}{:02X}{:02X}", c.r, c.g, c.b);
     }
 
+    bool cycleFavorite(IconConfig& cfg) {
+        auto favorites = Mod::get()->getSavedValue<std::vector<std::string>>("favorites", {});
+        auto current = serialize(cfg);
+        auto it = std::ranges::find(favorites, current);
+        if (it == favorites.end()) {
+            favorites.push_back(current);
+            if (favorites.size() > 50) favorites.erase(favorites.begin());
+            Mod::get()->setSavedValue("favorites", favorites);
+            return true;
+        }
+
+        if (favorites.empty()) return false;
+        auto next = std::next(it);
+        if (next == favorites.end()) next = favorites.begin();
+        IconConfig selected;
+        if (!deserialize(*next, selected)) return false;
+        cfg = std::move(selected);
+        return true;
+    }
+
+    void savePreset(int slot, IconConfig const& cfg) {
+        if (slot < 0 || slot >= 3) return;
+        Mod::get()->setSavedValue<std::string>(fmt::format("preset-{}", slot), serialize(cfg));
+    }
+
+    bool loadPreset(int slot, IconConfig& cfg) {
+        if (slot < 0 || slot >= 3) return false;
+        auto saved = Mod::get()->getSavedValue<std::string>(fmt::format("preset-{}", slot), "");
+        return !saved.empty() && deserialize(saved, cfg);
+    }
+
     bool parseHex(std::string_view raw, ccColor3B& out) {
         if (!raw.empty() && raw.front() == '#') raw.remove_prefix(1);
         if (raw.size() != 6) return false;
