@@ -47,6 +47,7 @@ namespace icon_baker {
         if (!rt) return false;
 
         auto* node = icon_renderer::buildIconNode(cfg);
+        if (!node) return false;
         node->setPosition({ res * 0.5f, res * 0.5f });
         float baseFit = static_cast<float>(res) / 56.f;
         node->setScale(baseFit * (cfg.type != IconType::Cube ? icon_data::kNonCubeScale : 1.0f));
@@ -63,6 +64,10 @@ namespace icon_baker {
         unsigned char* raw = image->getData();
         int width = image->getWidth();
         int height = image->getHeight();
+        if (!raw || width <= 0 || height <= 0) {
+            image->release();
+            return false;
+        }
 
         int minX = width, maxX = -1, minY = height, maxY = -1;
         for (int y = 0; y < height; ++y) {
@@ -123,6 +128,21 @@ usedChannels.insert(obj->m_detailColor->m_colorID);
 }
 }
 }
+std::unordered_set<uint32_t> requiredColors;
+for (auto const& pixel : grid) {
+if (pixel.solid) {
+uint32_t key = (static_cast<uint32_t>(pixel.r) << 16) |
+               (static_cast<uint32_t>(pixel.g) << 8) | pixel.b;
+requiredColors.insert(key);
+}
+}
+int availableChannels = 0;
+for (int channel = 100; channel < 900; ++channel) {
+if (!usedChannels.contains(channel)) ++availableChannels;
+}
+if (static_cast<int>(requiredColors.size()) > availableChannels) {
+return false;
+}
 int nextChannel = 100;
 auto allocateChannel = [&](uint8_t r, uint8_t g, uint8_t b) -> int {
 uint32_t key = (static_cast<uint32_t>(r) << 16) | (static_cast<uint32_t>(g) << 8) | b;
@@ -132,7 +152,7 @@ return it->second;
 while (nextChannel < 900 && usedChannels.contains(nextChannel)) {
 ++nextChannel;
 }
-int channel = std::min(900, nextChannel++);
+int channel = nextChannel++;
 usedChannels.insert(channel);
 if (auto* action = effectManager->getColorAction(channel)) {
 action->m_colorID = channel;
