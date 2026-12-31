@@ -31,6 +31,7 @@ protected:
     IconConfig m_cfg;
     BakeQuality m_quality = BakeQuality::Ultra;
     int m_colorChannel = 0;
+    int m_presetSlot = 0;
     bool m_editingRider = false;
     bool m_syncingInputs = false;
 

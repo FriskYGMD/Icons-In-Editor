@@ -265,7 +265,7 @@ bool IconPickerPopup::init(TextGameObject* editTarget) {
     m_mainLayer->addChildAtPosition(riderMenu, Anchor::Left, { 52.f, 48.f });
 
     auto* rightMenu = CCMenu::create();
-    rightMenu->setContentSize({ 84.f, 76.f });
+    rightMenu->setContentSize({ 112.f, 142.f });
     rightMenu->setLayout(ColumnLayout::create()->setGap(4.f)->setAxisReverse(true));
 
     auto* kitSpr = ButtonSprite::create("My Kit", "goldFont.fnt", "GJ_button_04.png", 0.42f);
@@ -320,8 +320,37 @@ bool IconPickerPopup::init(TextGameObject* editTarget) {
             grid->show();
         }
     }));
+
+    auto* favoriteSpr = ButtonSprite::create("Add / Next Fav", "goldFont.fnt", "GJ_button_04.png", 0.36f);
+    favoriteSpr->setScale(0.70f);
+    rightMenu->addChild(CCMenuItemExt::createSpriteExtra(favoriteSpr, [this](CCObject*) {
+        if (icon_data::cycleFavorite(m_cfg)) refreshAll();
+    }));
+
+    auto* slotSpr = ButtonSprite::create("Preset 1", "goldFont.fnt", "GJ_button_05.png", 0.40f);
+    slotSpr->setScale(0.72f);
+    rightMenu->addChild(CCMenuItemExt::createSpriteExtra(slotSpr, [this, slotSpr](CCObject*) {
+        m_presetSlot = (m_presetSlot + 1) % 3;
+        slotSpr->setString(fmt::format("Preset {}", m_presetSlot + 1).c_str());
+    }));
+
+    auto* saveSpr = ButtonSprite::create("Save Preset", "goldFont.fnt", "GJ_button_01.png", 0.38f);
+    saveSpr->setScale(0.70f);
+    rightMenu->addChild(CCMenuItemExt::createSpriteExtra(saveSpr, [this](CCObject*) {
+        icon_data::savePreset(m_presetSlot, m_cfg);
+    }));
+
+    auto* loadSpr = ButtonSprite::create("Load Preset", "goldFont.fnt", "GJ_button_02.png", 0.38f);
+    loadSpr->setScale(0.70f);
+    rightMenu->addChild(CCMenuItemExt::createSpriteExtra(loadSpr, [this](CCObject*) {
+        if (icon_data::loadPreset(m_presetSlot, m_cfg)) {
+            m_editingRider = false;
+            refreshAll();
+        }
+    }));
+
     rightMenu->updateLayout();
-    m_mainLayer->addChildAtPosition(rightMenu, Anchor::Right, { -52.f, 50.f });
+    m_mainLayer->addChildAtPosition(rightMenu, Anchor::Right, { -60.f, 15.f });
 
     auto* channelMenu = CCMenu::create();
     channelMenu->setContentSize({ 390.f, 24.f });

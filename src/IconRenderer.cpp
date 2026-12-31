@@ -114,31 +114,36 @@ namespace icon_renderer {
     CCNode* buildIconNode(IconConfig const& cfg) {
         auto* gm = GameManager::get();
         auto* container = CCNode::create();
+        if (!gm || !container) return container;
 
         if (cfg.hasRider()) {
             int riderID = std::max(1, cfg.riderCubeID);
             gm->loadIcon(riderID, static_cast<int>(IconType::Cube), -1);
             auto* rider = SimplePlayer::create(riderID);
-            rider->updatePlayerFrame(riderID, IconType::Cube);
-            if (!cfg.customRider.empty()) {
-                applyCustomIconToPlayer(rider, findCustomIcon(cfg.customRider, IconType::Cube));
+            if (rider) {
+                rider->updatePlayerFrame(riderID, IconType::Cube);
+                if (!cfg.customRider.empty()) {
+                    applyCustomIconToPlayer(rider, findCustomIcon(cfg.customRider, IconType::Cube));
+                }
+                applyColors(rider, cfg);
+                rider->setScale(0.55f);
+                rider->setPosition({ 0.f, (cfg.type == IconType::Ship) ? 10.f : 7.f });
+                container->addChild(rider, 1);
             }
-            applyColors(rider, cfg);
-            rider->setScale(0.55f);
-            rider->setPosition({ 0.f, (cfg.type == IconType::Ship) ? 10.f : 7.f });
-            container->addChild(rider, 1);
         }
 
         int mainID = std::max(1, cfg.iconID);
         gm->loadIcon(mainID, static_cast<int>(cfg.type), -1);
         auto* mainPlayer = SimplePlayer::create(mainID);
-        mainPlayer->updatePlayerFrame(mainID, cfg.type);
-        if (!cfg.customIcon.empty()) {
-            applyCustomIconToPlayer(mainPlayer, findCustomIcon(cfg.customIcon, cfg.type));
+        if (mainPlayer) {
+            mainPlayer->updatePlayerFrame(mainID, cfg.type);
+            if (!cfg.customIcon.empty()) {
+                applyCustomIconToPlayer(mainPlayer, findCustomIcon(cfg.customIcon, cfg.type));
+            }
+            applyColors(mainPlayer, cfg);
+            mainPlayer->setPosition({ 0.f, 0.f });
+            container->addChild(mainPlayer, 2);
         }
-        applyColors(mainPlayer, cfg);
-        mainPlayer->setPosition({ 0.f, 0.f });
-        container->addChild(mainPlayer, 2);
 
         return container;
     }
