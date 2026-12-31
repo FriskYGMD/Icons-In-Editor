@@ -321,7 +321,7 @@ bool IconPickerPopup::init(TextGameObject* editTarget) {
         }
     }));
 
-    auto* favoriteSpr = ButtonSprite::create("Next Favorite", "goldFont.fnt", "GJ_button_04.png", 0.36f);
+    auto* favoriteSpr = ButtonSprite::create("Add / Next Fav", "goldFont.fnt", "GJ_button_04.png", 0.36f);
     favoriteSpr->setScale(0.70f);
     rightMenu->addChild(CCMenuItemExt::createSpriteExtra(favoriteSpr, [this](CCObject*) {
         if (icon_data::cycleFavorite(m_cfg)) refreshAll();
@@ -350,7 +350,7 @@ bool IconPickerPopup::init(TextGameObject* editTarget) {
     }));
 
     rightMenu->updateLayout();
-    m_mainLayer->addChildAtPosition(rightMenu, Anchor::Right, { -52.f, 50.f });
+    m_mainLayer->addChildAtPosition(rightMenu, Anchor::Right, { -60.f, 15.f });
 
     auto* channelMenu = CCMenu::create();
     channelMenu->setContentSize({ 390.f, 24.f });
