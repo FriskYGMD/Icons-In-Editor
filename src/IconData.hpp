@@ -3,6 +3,7 @@
 #include <Geode/Geode.hpp>
 #include <string>
 #include <string_view>
+#include <vector>
 
 struct IconConfig {
     IconType type = IconType::Cube;
@@ -35,4 +36,8 @@ namespace icon_data {
     cocos2d::ccColor3B resolveColor(int colorIdx);
     std::string colorToHex(int colorIdx);
     bool parseHex(std::string_view raw, cocos2d::ccColor3B& out);
+
+    bool cycleFavorite(IconConfig& cfg);
+    void savePreset(int slot, IconConfig const& cfg);
+    bool loadPreset(int slot, IconConfig& cfg);
 }
